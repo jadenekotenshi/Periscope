@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Test page – “one”</title>
+<style>body{margin:20px;font:16px Helvetica;height:3000px;background:linear-gradient(#fff,#cde)}
+#bar{position:fixed;right:0;top:0;width:100px;height:40px;background:#c33;color:#fff}
+.box{position:absolute;left:20px}</style></head><body>
+<div id="bar">fixed</div>
+<a class="box" style="top:20px" href="two.html" target="_blank">Second page</a>
+<input class="box" style="top:60px;width:200px" id="t">
+<select class="box" style="top:100px;width:200px" id="s"><option>Red<option disabled>Grey<option>Blue</select>
+<button class="box" style="top:140px;width:100px" id="b">Ask</button>
+<input type="date" class="box" style="top:180px" id="d">
+<div class="box" style="top:1500px">far down</div>
+<script>
+const log=(k,v)=>fetch('/log?'+k+'='+encodeURIComponent(v));
+t.oninput=()=>log('text',t.value);
+t.onkeydown=e=>log('key',e.key+'/'+e.code+'/'+(e.ctrlKey?'c':'')+(e.shiftKey?'s':''));
+s.onchange=()=>log('menu',s.value);
+b.onclick=()=>log('ask',confirm('Really?'));
+</script></body></html>

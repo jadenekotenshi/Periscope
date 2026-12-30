@@ -1,0 +1,50 @@
+# Periscope's client on NeXTSTEP 3.3, with the system's own make and cc.
+#
+#   make -f Makefile.nextstep             build Periscope.app
+#   make -f Makefile.nextstep test        the tests of the protocol
+#   make -f Makefile.nextstep install     into /LocalApps
+#   make -f Makefile.nextstep fat         for all of $(FATARCHS), where the compiler has them
+CC       = cc
+ARCHS    =
+FATARCHS = -arch m68k -arch i386 -arch hppa -arch sparc
+CFLAGS   = -O -Wall $(ARCHS)
+LIBS     = -lNeXT_s
+APP      = Periscope.app
+APPDIR   = /LocalApps
+OBJS     = core/proto.o nextstep/link.o nextstep/Periscope.o
+
+# The Workspace Manager takes the icon from this segment, and does not start an application without one.
+ICON     = -sectcreate __ICON __header ui/Periscope.iconheader -segprot __ICON r r \
+           -sectcreate __ICON app ui/Periscope.tiff
+
+.SUFFIXES: .c .m .o
+
+all: $(APP)/Periscope
+
+.c.o:
+	$(CC) $(CFLAGS) -c $< -o $@
+
+.m.o:
+	$(CC) $(CFLAGS) -c $< -o $@
+
+core/proto.o: core/proto.h
+nextstep/link.o: nextstep/link.h core/proto.h
+nextstep/Periscope.o: nextstep/link.h core/proto.h
+
+$(APP)/Periscope: $(OBJS) ui/Periscope.iconheader ui/Periscope.tiff
+	[ -d $(APP) ] || mkdir $(APP)
+	$(CC) $(ARCHS) -o $(APP)/Periscope $(OBJS) $(ICON) $(LIBS)
+
+test: core/proto.o
+	$(CC) $(CFLAGS) -o test_proto tests/test_proto.c core/proto.o
+	./test_proto
+
+fat: clean
+	$(MAKE) -f Makefile.nextstep all ARCHS="$(FATARCHS)"
+
+install: all
+	rm -rf $(APPDIR)/$(APP)
+	cp -r $(APP) $(APPDIR)/
+
+clean:
+	rm -rf $(APP) $(OBJS) test_proto

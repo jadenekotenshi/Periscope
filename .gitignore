@@ -1,0 +1,7 @@
+build/
+*.o
+Periscope.app/
+test_proto
+__pycache__/
+.DS_Store
+dist/
